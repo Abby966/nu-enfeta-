@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useAuth } from '../lib/auth.jsx';
 import { listQenes } from '../lib/api.js';
 import QeneCard from './QeneCard.jsx';
 
 const TABS = [['all', 'ሁሉም'], ['unsolved', 'ያልተፈቱ'], ['solved', 'የተፈቱ']];
 
 export default function Feed({ onOpen }) {
+  const { user } = useAuth();
   const [qenes, setQenes] = useState(null);
   const [error, setError] = useState('');
   const [tab, setTab] = useState('all');
   const [term, setTerm] = useState('');
 
-  useEffect(() => { listQenes().then(setQenes).catch((e) => setError(e.message)); }, []);
+  useEffect(() => { listQenes(user).then(setQenes).catch((e) => setError(e.message)); }, [user?.id]);
 
   const shown = useMemo(() => {
     const t = term.trim().toLowerCase();

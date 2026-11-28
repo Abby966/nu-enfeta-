@@ -3,6 +3,7 @@ import { useAuth } from '../lib/auth.jsx';
 import { getQene, listSolutions, createSolution, toggleVote, acceptSolution, deleteQene, toggleLike, rateUser } from '../lib/api.js';
 import StatusBadge from './StatusBadge.jsx';
 import Stars from './Stars.jsx';
+import Heart from './Heart.jsx';
 import { timeAgo } from '../lib/utils.js';
 
 export default function QeneDetail({ id, onBack }) {
@@ -50,9 +51,9 @@ export default function QeneDetail({ id, onBack }) {
         {q.context && <p className="mt-3 border-t border-ink/10 pt-3 text-ink/80">{q.context}</p>}
         <p className="mt-3 text-sm text-ink/60">{q.author || 'ስም የለሽ'} · {timeAgo(q.created_at)}</p>
         <div className="mt-3 flex items-center gap-4">
-          <button onClick={() => like()} aria-pressed={q.liked}
-            className={`rounded-full border px-3 py-1 text-sm ${q.liked ? 'border-umber bg-umber text-parchment' : 'border-umber text-umber'}`}>
-            ♥ ወድጄዋለሁ {q.likes_count}
+          <button onClick={() => like()} aria-pressed={q.liked} aria-label="ወድጄዋለሁ"
+            className={`flex items-center gap-1.5 text-sm ${q.liked ? 'text-umber' : 'text-ink/50'}`}>
+            <Heart filled={q.liked} className="h-6 w-6" />{q.likes_count}
           </button>
           {isOwner && <button onClick={remove} className="text-sm font-medium text-umber underline">ቅኔውን ሰርዝ</button>}
         </div>

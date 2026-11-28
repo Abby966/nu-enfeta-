@@ -1,4 +1,5 @@
 import StatusBadge from './StatusBadge.jsx';
+import Heart from './Heart.jsx';
 import { timeAgo } from '../lib/utils.js';
 
 export default function QeneCard({ q, onOpen }) {
@@ -13,7 +14,10 @@ export default function QeneCard({ q, onOpen }) {
       </div>
       <p className="verse mt-3 text-xl">{q.verse}</p>
       <div className="mt-3 flex items-center justify-between text-sm text-ink/60">
-        <span>{q.solutionCount} ፍቺዎች · ♥ {q.likes_count || 0}</span>
+        <span className="flex items-center gap-3">
+          <span>{q.solutionCount} ፍቺዎች</span>
+          <span className={`flex items-center gap-1 ${q.liked ? 'text-umber' : ''}`}><Heart filled={q.liked} className="h-4 w-4" />{q.likes_count || 0}</span>
+        </span>
         <span>{q.author || 'ስም የለሽ'} · {timeAgo(q.created_at)}</span>
       </div>
     </button>

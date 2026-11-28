@@ -15,10 +15,10 @@ const ratingOf = (id) => {
   return { avg: v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0, count: v.length };
 };
 
-export async function listQenes() {
+export async function listQenes(user) {
   if (isDemo) {
     return dQenes
-      .map((q) => ({ ...q, likes_count: q.likes_count || 0, solutionCount: dSolutions.filter((s) => s.qene_id === q.id).length }))
+      .map((q) => ({ ...q, likes_count: q.likes_count || 0, liked: !!user && dLikes.has(`${q.id}:${user.id}`), solutionCount: dSolutions.filter((s) => s.qene_id === q.id).length }))
       .sort(byNewest);
   }
   const { data, error } = await supabase
@@ -26,7 +26,12 @@ export async function listQenes() {
     .select('*, profiles!qenes_author_id_fkey(display_name), solutions(count)')
     .order('created_at', { ascending: false });
   if (error) throw error;
-  return data.map((q) => ({ ...q, author: q.profiles?.display_name, solutionCount: q.solutions?.[0]?.count ?? 0 }));
+  let likedSet = new Set();
+  if (user) {
+    const { data: l } = await supabase.from('qene_likes').select('qene_id').eq('user_id', user.id);
+    likedSet = new Set((l || []).map((x) => x.qene_id));
+  }
+  return data.map((q) => ({ ...q, author: q.profiles?.display_name, liked: likedSet.has(q.id), solutionCount: q.solutions?.[0]?.count ?? 0 }));
 }
 
 export async function getQene(id, user) {

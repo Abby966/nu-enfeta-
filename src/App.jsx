@@ -5,6 +5,7 @@ import Feed from './components/Feed.jsx';
 import PostQene from './components/PostQene.jsx';
 import QeneDetail from './components/QeneDetail.jsx';
 import Profile from './components/Profile.jsx';
+import Leaderboard from './components/Leaderboard.jsx';
 import BottomNav from './components/BottomNav.jsx';
 import AuthModal from './components/AuthModal.jsx';
 
@@ -26,6 +27,7 @@ export default function App() {
         {view.name === 'feed' && <Feed onOpen={(id) => go('detail', id)} />}
         {view.name === 'post' && <PostQene onDone={(id) => go('detail', id)} />}
         {view.name === 'detail' && <QeneDetail id={view.id} onBack={() => go('feed')} />}
+        {view.name === 'leaderboard' && <Leaderboard />}
         {view.name === 'profile' && <Profile onOpen={(id) => go('detail', id)} />}
       </main>
       <BottomNav active={tab} onChange={go} />

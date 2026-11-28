@@ -13,7 +13,7 @@ export default function QeneCard({ q, onOpen }) {
       </div>
       <p className="verse mt-3 text-xl">{q.verse}</p>
       <div className="mt-3 flex items-center justify-between text-sm text-ink/60">
-        <span>{q.solutionCount} ፍቺዎች</span>
+        <span>{q.solutionCount} ፍቺዎች · ♥ {q.likes_count || 0}</span>
         <span>{q.author || 'ስም የለሽ'} · {timeAgo(q.created_at)}</span>
       </div>
     </button>

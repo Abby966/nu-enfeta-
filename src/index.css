@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { min-height: 100%; }
+body { @apply bg-parchment text-ink font-sans antialiased; }
+.verse { @apply font-serif leading-relaxed whitespace-pre-line; }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+.field { @apply w-full rounded-lg border border-ink/20 bg-white/70 px-3 py-2.5 text-base focus:border-umber focus:outline-none focus:ring-2 focus:ring-umber/30; }
+.btn { @apply rounded-lg bg-umber px-4 py-2.5 font-medium text-parchment active:bg-umber/90 disabled:opacity-50; }
+.btn-ghost { @apply rounded-lg border border-umber px-4 py-2.5 font-medium text-umber active:bg-umber/10; }

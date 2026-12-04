@@ -8,6 +8,11 @@ export const useAuth = () => useContext(Ctx);
 const PHONE_DOMAIN = 'phone.nuenfta.app';
 const PLACEHOLDER = 'ተጠቃሚ';
 
+// Demo Mode only: remember the name used at registration for each phone number.
+const DEMO_KEY = 'nu-demo-names';
+const demoNames = () => { try { return JSON.parse(localStorage.getItem(DEMO_KEY)) || {}; } catch { return {}; } };
+const saveDemoName = (phone, name) => { try { localStorage.setItem(DEMO_KEY, JSON.stringify({ ...demoNames(), [phone]: name })); } catch { /* ignore */ } };
+
 export function normalizePhone(raw) {
   let p = String(raw || '').replace(/[\s\-()]/g, '');
   if (p.startsWith('00')) p = '+' + p.slice(2);
@@ -72,7 +77,10 @@ export function AuthProvider({ children }) {
   // Sign in with phone + password only.
   const signIn = async (phoneRaw, password) => {
     const phone = normalizePhone(phoneRaw);
-    if (isDemo) { setUser({ id: 'demo-user', phone, name: PLACEHOLDER }); return setAuthOpen(false); }
+    if (isDemo) {
+      setUser({ id: 'demo-user', phone, name: demoNames()[phone] || PLACEHOLDER });
+      return setAuthOpen(false);
+    }
     const { error } = await supabase.auth.signInWithPassword({ email: phoneToEmail(phone), password });
     if (error) throw friendly(error);
   };
@@ -81,7 +89,11 @@ export function AuthProvider({ children }) {
   const signUp = async (phoneRaw, password, name) => {
     const phone = normalizePhone(phoneRaw);
     const full_name = name.trim();
-    if (isDemo) { setUser({ id: 'demo-user', phone, name: full_name }); return setAuthOpen(false); }
+    if (isDemo) {
+      saveDemoName(phone, full_name);
+      setUser({ id: 'demo-user', phone, name: full_name });
+      return setAuthOpen(false);
+    }
     const { data, error } = await supabase.auth.signUp({
       email: phoneToEmail(phone),
       password,
@@ -98,7 +110,9 @@ export function AuthProvider({ children }) {
   const updateName = async (name) => {
     const n = name.trim();
     if (n.length < 2 || n.length > 30) throw new Error('ስም ከ2 እስከ 30 ፊደል ይሁን።');
-    if (!isDemo) {
+    if (isDemo) {
+      if (user?.phone) saveDemoName(user.phone, n);
+    } else {
       const { error } = await supabase.from('profiles').update({ full_name: n }).eq('id', user.id);
       if (error) throw error;
     }

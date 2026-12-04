@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../lib/auth.jsx';
+import { isDemo } from '../lib/supabase';
 import { listQenes } from '../lib/api.js';
 import QeneCard from './QeneCard.jsx';
 
@@ -13,9 +14,17 @@ export default function Profile({ onOpen }) {
   useEffect(() => { if (user) listQenes().then((l) => setMine(l.filter((q) => q.author_id === user.id))); }, [user?.id]);
   useEffect(() => { if (user) setName(user.name); }, [user?.name]);
 
+  const banner = isDemo && (
+    <p className="mb-3 rounded-lg border border-umber/40 bg-umber/10 p-3 text-sm text-umber">
+      ⚠ Demo Mode: Supabase is not connected, so accounts and names are NOT saved to the database.
+      Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY and rebuild.
+    </p>
+  );
+
   if (!user) {
     return (
       <div className="py-12 text-center">
+        {banner}
         <p className="mb-4">ቅኔ ለመጠየቅ፣ ፍቺ ለመስጠት እና ድምፅ ለመስጠት ይግቡ።</p>
         <button className="btn" onClick={() => setAuthOpen(true)}>ግባ</button>
       </div>
@@ -29,6 +38,7 @@ export default function Profile({ onOpen }) {
 
   return (
     <section>
+      {banner}
       <div className="mb-5 rounded-xl border border-ink/10 bg-branna/60 p-4">
         <p className="font-serif text-xl font-bold">{user.name}</p>
         <p className="text-sm text-ink/70">{user.phone}</p>
